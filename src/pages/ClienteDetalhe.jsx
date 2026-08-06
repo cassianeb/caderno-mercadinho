@@ -103,6 +103,24 @@ export default function ClienteDetalhe() {
     }
   }
 
+  async function quitarTudo() {
+    const saldoAtual = cliente?.saldo || 0;
+    if (saldoAtual <= 0) return;
+    const delta = -saldoAtual;
+    setSalvando(true);
+    try {
+      await addDoc(collection(db, "clientes", id, "compras"), {
+        descricao: "Pagamento total",
+        valor: delta,
+        data: serverTimestamp(),
+      });
+      await updateDoc(doc(db, "clientes", id), { saldo: increment(delta) });
+      setCliente((c) => ({ ...c, saldo: 0 }));
+    } finally {
+      setSalvando(false);
+    }
+  }
+
   async function excluirCliente() {
     if (!confirm(`Excluir ${cliente?.nome}? Isso apaga todo o histórico dele. Essa ação não pode ser desfeita.`)) return;
     setExcluindo(true);
@@ -131,6 +149,11 @@ export default function ClienteDetalhe() {
         <strong className={cliente?.saldo > 0 ? "devendo" : ""}>
           R$ {Number(cliente?.saldo || 0).toFixed(2)}
         </strong>
+        {cliente?.saldo > 0 && (
+          <button className="btn-primario btn-pagar" onClick={quitarTudo} disabled={salvando}>
+            {salvando ? "..." : "Quitar conta (pagou tudo)"}
+          </button>
+        )}
       </section>
 
       {pedidos.length > 0 && (

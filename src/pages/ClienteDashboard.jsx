@@ -24,12 +24,19 @@ export default function ClienteDashboard() {
         <button className="btn-secundario" onClick={logout}>Sair</button>
       </header>
 
-      <section className="painel destaque">
-        <p>Você está devendo</p>
-        <strong className={cliente?.saldo > 0 ? "devendo" : ""}>
-          R$ {Number(cliente?.saldo || 0).toFixed(2)}
-        </strong>
-        {cliente?.saldo > 0 && (
+      <section className="painel destaque-pedido">
+        <p>O que você vai querer hoje?</p>
+        <Link to="/conta/pedido" className="btn-fazer-pedido">
+          🛒 Fazer pedido
+        </Link>
+      </section>
+
+      {cliente?.saldo > 0 && (
+        <section className="painel destaque">
+          <p>Você está devendo</p>
+          <strong className="devendo">
+            R$ {Number(cliente.saldo).toFixed(2)}
+          </strong>
           <a
             className="btn-primario btn-pagar"
             href={`https://wa.me/${WHATSAPP_LOJA}?text=${encodeURIComponent("Olá, gostaria de pagar minha conta")}`}
@@ -38,14 +45,8 @@ export default function ClienteDashboard() {
           >
             Pagar
           </a>
-        )}
-      </section>
-
-      <section className="painel">
-        <Link to="/conta/pedido" className="btn-primario btn-pagar" style={{ textDecoration: "none", display: "block", textAlign: "center" }}>
-          Fazer novo pedido
-        </Link>
-      </section>
+        </section>
+      )}
 
       <section className="painel">
         <h3>Histórico</h3>
